@@ -50,8 +50,11 @@ document.addEventListener("alpine:init", () => {
         if (!response.ok) throw new Error(`Battle data request failed: ${response.status}`);
         const data = await response.json();
         this.stats = data.stats;
-        this.teams = data.teams.slice(0, 2);
-        this.availableTeams = data.teams.slice(1, 8);
+        this.teams = data.teams.slice(0, 4);
+        const thumbnail = data.teams[1]?.thumbnail ?? data.teams[1]?.image;
+        this.availableTeams = data.teams
+          .slice(1, 8)
+          .map((team) => ({ ...team, thumbnail }));
         this.activeTeamId = this.teams[1]?.id ?? "";
         this.battleDocument = data.document;
       } catch (error) {
@@ -62,7 +65,11 @@ document.addEventListener("alpine:init", () => {
       const team = this.availableTeams.find((candidate) => candidate.id === id);
       if (!team) return;
       this.activeTeamId = id;
-      this.teams = [this.teams[0], team];
+      const nextTeams = [...this.teams];
+      const alreadyAssignedAt = nextTeams.findIndex((candidate) => candidate.id === id);
+      if (alreadyAssignedAt > 1) nextTeams[alreadyAssignedAt] = nextTeams[1];
+      nextTeams[1] = team;
+      this.teams = nextTeams;
     },
     changeTeam(direction) {
       if (!this.availableTeams.length) return;

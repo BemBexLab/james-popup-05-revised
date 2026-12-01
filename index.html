@@ -67,12 +67,6 @@
         overflow: hidden;
         background: #eae7ed;
       }
-      [data-ui="team-photo"] {
-        background: #d4d4d4;
-      }
-      [data-ui="team-photo"]::before {
-        display: none;
-      }
       .image-frame::before {
         content: "";
         position: absolute;
@@ -146,7 +140,7 @@
 
     <main
       data-ui="battle-page"
-      class="mx-auto w-[984px] max-w-none pb-[46px] min-[769px]:zoom-[clamp(0.65,calc(100vw/1168px),1.64)] min-[1168px]:w-[983px] min-[1168px]:translate-x-[0.5px] max-[1167px]:translate-x-[-1px] max-[768px]:w-[calc(100%_-_32px)] max-[768px]:max-w-[480px] max-[768px]:pb-6"
+      class="mx-auto w-[984px] max-w-none pb-[64px] min-[769px]:zoom-[clamp(0.65,calc(100vw/1168px),1.64)] min-[1168px]:w-[983px] min-[1168px]:translate-x-[0.5px] max-[1167px]:translate-x-[-1px] max-[768px]:w-[calc(100%_-_32px)] max-[768px]:max-w-[480px] max-[768px]:pb-6"
     >
       <header
         data-ui="hero"
@@ -239,24 +233,58 @@
 
       <section
         data-ui="matchup"
-        class="mx-1 mt-[45px] grid grid-cols-[minmax(0,1fr)_179px_minmax(0,1fr)] items-center max-[1167px]:translate-x-[-1px] max-[768px]:mx-0 max-[768px]:mt-6 max-[768px]:translate-x-0 max-[768px]:grid-cols-1 max-[768px]:gap-4"
+        class="mt-[clamp(34px,2.35vw,45px)] grid translate-x-[-2px] grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)_40px_minmax(0,1fr)_40px_minmax(0,1fr)] items-center max-[768px]:mt-6 max-[768px]:translate-x-0 max-[768px]:grid-cols-1 max-[768px]:gap-4"
         aria-label="Competing dance teams"
       >
         <template x-for="(team, index) in teams" :key="team.id">
           <div data-ui="team-entry" class="contents">
             <article
               data-ui="team-card"
-              class="relative min-w-0 border border-[#e8e7eb] bg-[#f6f7f9] px-2 pt-[9px] pb-2 h-[272px] max-[768px]:h-auto min-[1168px]:pt-[9.9px]"
+              class="relative h-[166px] min-w-0 border border-[#e8e7eb] bg-[#f6f7f9] p-[5px] max-[768px]:h-[166px]"
             >
               <div
                 data-ui="team-photo"
-                class="image-frame relative w-full aspect-[626/216] overflow-hidden min-[1168px]:aspect-[626/214]"
-              ></div>
+                class="image-frame relative w-full aspect-[626/216] overflow-hidden"
+                data-state="loading"
+              >
+                <img
+                  x-image="team.image"
+                  :alt="team.imageAlt"
+                  class="block h-full w-full object-cover"
+                />
+                <span class="absolute right-[5px] top-[5px] inline-flex h-[17px] items-center gap-[2px] rounded-[3px] bg-white px-[4px] text-[7px] leading-none text-[#e6b900]">
+                  <svg class="h-[8px] w-[8px] shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 11 4-4 3 2 5-6m-4 0h4v4" /></svg>
+                  <span x-text="'C-Index: ' + team.creativeIndex"></span>
+                </span>
+              </div>
+              <div class="mt-[8px] flex h-[39px] min-w-0 items-center gap-[10px]">
+                <div class="image-frame h-[34px] w-[25px] shrink-0" data-state="loading">
+                  <img x-image="team.avatar" :alt="team.creator + ' portrait'" class="block h-full w-full object-cover" />
+                </div>
+                <div class="min-w-0">
+                  <h2 class="truncate text-[11px] leading-[14px] font-bold tracking-[-0.35px]" x-text="team.title"></h2>
+                  <p class="mt-[2px] truncate text-[10px] leading-[13px] tracking-[-0.3px] text-[#777]" x-text="team.description"></p>
+                </div>
+              </div>
+              <div class="mt-[2px] flex h-[27px] min-w-0 items-center gap-[5px]">
+                <div class="mr-auto min-w-0">
+                  <h3 class="truncate text-[11px] leading-[14px] font-bold tracking-[-0.3px]" x-text="team.creator"></h3>
+                  <p class="truncate text-[9px] leading-[11px] tracking-[-0.25px] text-[#777]" x-text="team.subscribers"></p>
+                </div>
+                <button data-ui="subscribe" type="button" class="flex h-[21px] min-w-[64px] shrink-0 items-center justify-center gap-[3px] border border-[#e3e4e8] bg-transparent px-[3px] text-[8px] leading-[11px] font-semibold whitespace-nowrap hover:bg-[#fff3bb] aria-pressed:bg-[#fff3bb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a78200]" :aria-pressed="Boolean(subscriptions[team.id])" @click="toggleSubscription(team.id, $el)">
+                  <span class="relative grid h-[9px] w-[8px] shrink-0 place-items-center" aria-hidden="true">
+                    <img src="assets/Vector.svg" alt="" class="h-[8px] w-[7px]" :style="{ opacity: subscriptions[team.id] ? 0 : 1 }" />
+                    <svg class="absolute inset-0 h-[9px] w-[8px]" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="subscribe-check" pathLength="1" d="m2 6 2.5 2.5L10 3" /></svg>
+                  </span>
+                  <span x-text="subscriptions[team.id] ? 'Subscribed' : 'Subscribe'"></span>
+                </button>
+                <span class="flex h-[22px] w-[17px] shrink-0 items-center justify-end border-l border-[#e2e3e6] pr-[3px] text-[10px] font-bold" :aria-label="team.memberCount + ' team members'" x-text="team.memberCount"></span>
+              </div>
             </article>
             <div
               data-ui="versus"
-              class="grid h-[57px] w-[57px] place-items-center justify-self-center rounded-[6px] bg-[#FFD334] text-[22px] font-bold max-[768px]:h-11 max-[768px]:w-11 max-[768px]:text-lg"
-              x-show="index === 0"
+              class="grid h-[20px] w-[20px] place-items-center justify-self-center bg-[#FFD334] text-[10px] font-bold max-[768px]:h-8 max-[768px]:w-8 max-[768px]:text-xs"
+              x-show="index < teams.length - 1"
               aria-label="versus"
             >
               VS
@@ -268,7 +296,7 @@
       <button
         data-ui="join-battle"
         type="button"
-        class="mx-auto mt-[44px] flex h-[37px] w-[122px] items-center justify-center gap-[8px] border border-[#65666e] bg-transparent p-0 text-[14px] font-semibold leading-none tracking-[-0.4px] hover:bg-[#fff2b4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73509a] max-[1167px]:h-[38px] max-[1167px]:w-[123px] max-[1167px]:translate-x-0 min-[1168px]:mt-[45.5px] max-[768px]:mt-7 max-[768px]:h-11 max-[768px]:w-[140px] max-[768px]:translate-x-0"
+        class="mx-auto mt-[36px] flex h-[38px] w-[123px] items-center justify-center gap-[8px] border border-[#65666e] bg-transparent p-0 text-[14px] font-semibold leading-none tracking-[-0.4px] hover:bg-[#fff2b4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#73509a] max-[768px]:mt-7 max-[768px]:h-11 max-[768px]:w-[140px]"
       >
         <svg class="h-[14px] w-[14px]" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
           <circle cx="8" cy="8" r="5.5" />
@@ -280,7 +308,7 @@
 
       <section
         data-ui="gallery"
-        class="mt-[52px] flex items-center justify-center gap-[17px] max-[1167px]:translate-x-[-2px] min-[1168px]:mt-[53px] max-[768px]:mt-6 max-[768px]:gap-2 max-[768px]:translate-x-0"
+        class="mt-[35px] flex translate-x-[-2px] items-center justify-center gap-[17px] max-[768px]:mt-6 max-[768px]:translate-x-0 max-[768px]:gap-2"
         aria-label="Battle photo gallery"
         @keydown.arrow-left.prevent="changeTeam(-1)"
         @keydown.arrow-right.prevent="changeTeam(1)"
@@ -401,7 +429,7 @@
         ></a>
       </dialog>
     </main>
-    <footer data-ui="popup-footer" class="relative h-[clamp(63px,6.36vw,122px)] bg-white max-[1167px]:h-[63px] min-[1168px]:h-[123px]">
+    <footer data-ui="popup-footer" class="relative h-[clamp(63px,6.36vw,122px)] bg-white">
       <div class="relative mx-auto flex h-full w-[84.17vw] max-w-[1614px] items-center justify-end max-[1167px]:translate-x-[-1px]">
         <nav aria-label="Battle pages" class="absolute left-1/2 flex -translate-x-1/2 items-center gap-[clamp(6px,0.63vw,12px)] text-[clamp(12px,1.15vw,22px)]">
           <button type="button" class="mr-[clamp(10px,1.05vw,20px)] grid h-[clamp(17px,1.67vw,32px)] w-[clamp(17px,1.67vw,32px)] place-items-center rounded-full bg-[#e8e8e8] text-[#bcbcbc]" aria-label="Previous page" disabled>

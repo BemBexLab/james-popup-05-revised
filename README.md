@@ -11,9 +11,9 @@ This folder contains the first Dance Team Battle page. It is one standalone page
 
 ## Page sections
 
-The hero introduces the battle. The overview row displays the reward, final-round amount, and battle period. The matchup displays the two teams currently assigned to the left and right slots. Below it, the team carousel chooses which available team fills the currently active slot. The battle-resources section links to the PDF, and the page actions open the battle-details dialog.
+The hero introduces the battle. The overview row displays the reward, final-round amount, and battle period. The matchup displays four team cards with a VS separator between adjacent teams. Below it, the team carousel chooses the team in the second card. The battle-resources section links to the PDF, and the page actions open the battle-details dialog.
 
-The initial matchup uses the first two teams in `dummy.json`. Selecting a card or focusing its team-slot control selects that slot. Use the carousel arrows, thumbnail buttons, or left and right arrow keys to replace the selected team. If a chosen team already occupies the other slot, the previous team is moved into that slot, so the two opponents remain distinct.
+The initial matchup uses the first four teams in `dummy.json`. Use the carousel arrows, thumbnail buttons, or left and right arrow keys to replace the second team. If the chosen team already occupies another card, the previous second team moves into that card so teams remain distinct.
 
 ## Subscribe and details
 
